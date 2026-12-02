@@ -8,15 +8,15 @@ const cards = [
   {
     href: "/your-voice",
     eyebrow: "Your Voice",
-    title: "The room is shaped by its members.",
-    text: "Wealth Lab is designed with the people it serves. If you have attended before, tell us what mattered, what could be better and what you want next. Your answers directly shape the programme.",
+    title: "Help shape the programme.",
+    text: "If you've been to Wealth Lab before, tell us what mattered, what we should do better and what you want next. We plan the programme around your answers.",
     cta: "Share your voice",
   },
   {
     href: "/wealth-courtiers",
     eyebrow: "The Wealth Courtiers",
     title: "Grace in conduct. Excellence in service.",
-    text: "Our volunteers are trusted attendants who make the experience seamless. Agentic in action, they work behind the scenes and grow in the company of the room. Applications are reviewed carefully.",
+    text: "Wealth Courtiers are the volunteers we trust to make the two days go smoothly. They work behind the scenes, take the initiative when something needs doing, and learn from the company around them while they serve. We read every application carefully.",
     cta: "Become a Courtier",
   },
 ]
@@ -25,8 +25,9 @@ export function Community() {
   return (
     <section id="community" className="border-t border-line bg-ink-soft py-24 sm:py-32">
       <div className={container}>
-        <SectionHeading eyebrow="The community" title={<>More than an event. <em>A standard.</em></>}>
-          Wealth Lab is built by participants and volunteers who hold themselves to the same standard they come to learn.
+        <SectionHeading eyebrow="The community" title={<>Built by the people <em>who show up.</em></>}>
+          Participants tell us what belongs on the programme, and volunteers look after the room. Both hold themselves
+          to the standard they come here to learn.
         </SectionHeading>
 
         <ul className="mt-16 grid gap-6 lg:grid-cols-2">

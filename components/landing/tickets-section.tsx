@@ -15,7 +15,7 @@ export function TicketsSection() {
     <section id="tickets" className="border-t border-line bg-ink-soft py-24 sm:py-32">
       <div className={container}>
         <SectionHeading eyebrow="Tickets" title={<>Reserve your <em>seat.</em></>} align="center">
-          Four ways into the room. Every ticket covers both days, with meals included.
+          Four tickets, and every one covers both days and your meals.
         </SectionHeading>
 
         <ul className="mt-16 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -28,7 +28,7 @@ export function TicketsSection() {
             >
               {ticket.featured && (
                 <span className="absolute -top-3 left-8 rounded-full bg-gold px-3 py-1 text-[0.62rem] tracking-[0.22em] text-[#2a2208] uppercase">
-                  The complete experience
+                  Everything included
                 </span>
               )}
               <p className="text-[0.68rem] tracking-[0.26em] text-accent-bright uppercase">{ticket.audience}</p>
@@ -54,8 +54,8 @@ export function TicketsSection() {
               <p className={`mt-6 flex items-start gap-2 rounded-lg px-3 py-2.5 text-xs leading-snug ${ticket.accommodation === "included" ? "chip-gold" : "border border-line text-mist"}`}>
                 <Icon icon={BedDoubleIcon} size={16} className="mt-px shrink-0" />
                 {ticket.accommodation === "included"
-                  ? "Complimentary accommodation included"
-                  : "Accommodation not included. We will gladly help you secure a discount."}
+                  ? "Accommodation included at no extra cost"
+                  : "Accommodation isn't included, but we'll help you get a discount."}
               </p>
 
               <button type="button" onClick={() => setSelected(ticket)} className={`${ticket.featured ? "btn-gold" : "btn-ghost"} mt-6 w-full`}>
@@ -67,17 +67,17 @@ export function TicketsSection() {
 
         <div className="mx-auto mt-12 grid max-w-5xl gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-2">
           <div className="bg-card p-7">
-            <h3 className="font-serif text-2xl text-ivory">Accommodation, made easy</h3>
+            <h3 className="font-serif text-2xl text-ivory">Where you'll stay</h3>
             <p className="mt-3 text-sm leading-relaxed text-mist">
-              Couples and VIP tickets include complimentary accommodation. If you hold a Standard or Team ticket, we are
-              happy to help you secure discounted accommodation. Just ask once you are confirmed.
+              Couples and VIP tickets include accommodation at no extra cost. On a Standard or Team ticket, ask us once
+              you're confirmed and we'll help you book somewhere at a discount.
             </p>
           </div>
           <div className="bg-card p-7">
-            <h3 className="font-serif text-2xl text-ivory">Pay your way</h3>
+            <h3 className="font-serif text-2xl text-ivory">How you'll pay</h3>
             <p className="mt-3 text-sm leading-relaxed text-mist">
-              Prices are shown in naira and US dollars at {formatNgn(NGN_PER_USD)} to {formatUsd(1)}. Payments are processed
-              securely in naira by Paystack, and you can commit in instalments from 50%.
+              We show prices in naira and US dollars at {formatNgn(NGN_PER_USD)} to {formatUsd(1)}. Paystack processes
+              your payment securely in naira, and you can pay in instalments, starting with at least 50%.
             </p>
           </div>
         </div>

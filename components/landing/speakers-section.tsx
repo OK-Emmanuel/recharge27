@@ -11,8 +11,8 @@ export function SpeakersSection() {
     <section id="speakers" className="border-t border-line py-24 sm:py-32">
       <div className={container}>
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading eyebrow="The voices" title={<>Eight sessions. <em>Eight practitioners.</em></>}>
-            Each speaker leads one session on a discipline they have practised, not just studied. Names are announced as they are confirmed.
+          <SectionHeading eyebrow="The speakers" title={<>Eight practitioners, <em>one session each.</em></>}>
+            Every speaker teaches a discipline they practise themselves. We'll announce each name as we confirm it.
           </SectionHeading>
           <Link href="/#tickets" className="btn-ghost self-start lg:self-auto">
             Secure your seat

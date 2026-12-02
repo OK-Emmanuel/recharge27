@@ -6,10 +6,10 @@ import { speakers } from "@/lib/speakers"
 import { site } from "@/lib/site"
 
 const facts = [
-  { icon: Calendar03Icon, label: "Two days", detail: "Immersive, unhurried" },
-  { icon: Mic01Icon, label: `${speakers.length} speakers`, detail: "Practitioners, not pundits" },
-  { icon: UserGroupIcon, label: "A curated room", detail: "Limited seats" },
-  { icon: LockKeyIcon, label: "Private venue", detail: "Revealed on confirmation" },
+  { icon: Calendar03Icon, label: "Two days", detail: `${speakers.length} sessions, meals included` },
+  { icon: Mic01Icon, label: `${speakers.length} speakers`, detail: "They practise what they teach" },
+  { icon: UserGroupIcon, label: "A closed room", detail: "Limited seats" },
+  { icon: LockKeyIcon, label: "Private venue", detail: "You get it once confirmed" },
 ]
 
 export function Hero() {
@@ -25,9 +25,9 @@ export function Hero() {
           className="rise section-title mt-8 text-[3.4rem] leading-[0.95] text-ivory sm:text-8xl lg:text-[9.5rem]"
           style={{ "--delay": "250ms" } as React.CSSProperties}
         >
-          {site.theme}
+          {site.theme}{" "}
           <span className="mt-3 block text-[1.6rem] font-light tracking-normal text-mist italic sm:text-4xl lg:text-5xl">
-            — <em className="font-normal">{site.themeMeaning}.</em>
+            <em className="font-normal">{site.themeMeaning}.</em>
           </span>
         </h1>
 
@@ -36,8 +36,9 @@ export function Hero() {
             className="rise max-w-xl text-lg leading-relaxed text-pretty text-mist sm:text-xl"
             style={{ "--delay": "450ms" } as React.CSSProperties}
           >
-            Two days for people who build with intention. Sit with practitioners who have done it, test your thinking in
-            a closed room, and leave with a sharper logic for wealth, influence and execution.
+            Two days in a closed room, for people who are deliberate about building wealth. Test your thinking against
+            practitioners who have done the work, then leave with a clearer view of wealth and influence, and a plan to
+            act on it.
           </p>
           <div className="rise flex flex-wrap items-center gap-4 lg:justify-end" style={{ "--delay": "600ms" } as React.CSSProperties}>
             <Link href="/#tickets" className="btn-gold">

@@ -11,11 +11,11 @@ export function SiteFooter() {
         <div>
           <p className="font-serif text-2xl tracking-[0.32em] text-ivory uppercase">{site.name}</p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">
-            {site.theme} — {site.themeMeaning}. A private gathering for those who build with intention, and who value the
+            {site.theme}: {site.themeMeaning}. A private gathering for people who build with intention and value the
             company they keep.
           </p>
           <p className="mt-6 max-w-sm text-xs leading-relaxed text-mist/80">
-            The venue is shared only with confirmed participants.
+            We share the venue only with confirmed participants.
           </p>
         </div>
 

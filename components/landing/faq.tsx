@@ -5,28 +5,28 @@ import { container, SectionHeading } from "@/components/landing/section-heading"
 
 const faqs = [
   {
-    q: "Where is the event held?",
-    a: "The venue is private and is shared only with confirmed participants, by email, ahead of the event. It is never published publicly.",
+    q: "Where is the event?",
+    a: "At a private venue. We email the details to confirmed participants before the event, and we never publish them.",
   },
   {
     q: "What does each ticket include?",
-    a: "Every ticket covers two days of attendance with meals. Couples tickets cover both spouses. VIP includes every event benefit, including accommodation. Team tickets admit a team of eight.",
+    a: "Every ticket covers both days and your meals. A Couples ticket covers both spouses, VIP adds every event benefit including accommodation, and a Team ticket admits eight people.",
   },
   {
     q: "Is accommodation included?",
-    a: "Couples and VIP tickets include complimentary accommodation. Standard and Team ticket holders are not covered, but we are happy to help you secure discounted accommodation.",
+    a: "Couples and VIP tickets include it at no extra cost. Standard and Team tickets don't, but we'll help you book somewhere at a discount.",
   },
   {
-    q: "How are prices calculated?",
-    a: "We keep a simple relationship of $1 to ₦1,000. Standard is ₦100,000 ($100), Couples ₦150,000 ($150), VIP ₦200,000 ($200) and Team ₦500,000 ($500). Payments are processed in naira.",
+    q: "How do the prices work?",
+    a: "We price at ₦1,000 to $1. Standard is ₦100,000 ($100), Couples ₦150,000 ($150), VIP ₦200,000 ($200) and Team ₦500,000 ($500). You pay in naira.",
   },
   {
     q: "Can I pay in instalments?",
-    a: "Yes. Choose “Pay in instalments” at checkout and commit at least 50% to secure your seat. The balance is due before the event begins.",
+    a: "Yes. Choose “Pay in instalments” at checkout and pay at least 50% to hold your seat. You pay the balance before the event begins.",
   },
   {
     q: "Who are the speakers?",
-    a: "Eight practitioners lead eight sessions. Names are published on their profile pages as they are confirmed.",
+    a: "Eight practitioners, each leading one session. We publish each name on its profile page as we confirm it.",
   },
 ]
 
@@ -35,7 +35,7 @@ export function Faq() {
     <section id="faq" className="border-t border-line py-24 sm:py-32">
       <div className={`${container} grid gap-16 lg:grid-cols-[1fr_1.4fr]`}>
         <SectionHeading eyebrow="Questions" title={<>Before you <em>reserve.</em></>}>
-          Anything else? We are glad to help.
+          Something we haven't covered? Ask us and we'll answer.
         </SectionHeading>
 
         <div className="divide-y divide-line border-y border-line">
@@ -62,7 +62,7 @@ export function FinalCta() {
         <h2 className="section-title mx-auto mt-6 max-w-4xl text-5xl text-ivory sm:text-7xl">
           The seat is yours <em>if you dare.</em>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-mist">Two days. Eight voices. One logic for building wealth that lasts.</p>
+        <p className="mx-auto mt-6 max-w-xl text-lg text-mist">Two days with eight practitioners, working out how to build wealth that lasts.</p>
         <Link href="/#tickets" className="btn-gold mt-10">
           Reserve your seat <Icon icon={ArrowRight01Icon} size={18} />
         </Link>

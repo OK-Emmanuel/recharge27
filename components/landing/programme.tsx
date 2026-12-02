@@ -6,23 +6,23 @@ import { container, SectionHeading } from "@/components/landing/section-heading"
 const areas = [
   {
     title: "Financial Intelligence & Wealth Investment",
-    line: "Understanding money. Building assets. Securing the future.",
-    text: "Structure, grow and protect wealth across a lifetime, from investing to tax to retirement you prepare for on purpose.",
+    line: "How money works, and how to build assets that secure your future",
+    text: "Learn to structure your finances so your wealth grows and stays protected over a lifetime, from investing and tax to a retirement you plan for.",
   },
   {
     title: "Health, Protection & Longevity",
-    line: "Protecting your life. Preserving your health. Extending your capacity.",
-    text: "Insurance, prevention and sustainable living. Wealth is only useful to those with the health to enjoy it.",
+    line: "Protect your life, keep your health and stay capable for longer",
+    text: "We cover insurance, preventive care and a way of living you can sustain, because wealth is only useful if you have the health to enjoy it.",
   },
   {
     title: "Influence, Etiquette & Elite Conduct",
-    line: "Conduct, communication, relationships and access.",
-    text: "Access is one thing. Knowing how to conduct yourself once you have it is another. Learn the standards of influential rooms.",
+    line: "Conduct, communication, relationships and access",
+    text: "Once you're in an influential room, you need to know how to behave in it. This session teaches the standards those rooms expect.",
   },
   {
     title: "Brand, Authority & Power",
-    line: "Credibility in the age of AI, and clarity on business politics.",
-    text: "Build a brand people trust, and read the power dynamics behind every serious negotiation.",
+    line: "Staying credible as AI changes the market, and reading business politics clearly",
+    text: "Build a brand people trust, and learn to read the power dynamics behind every serious negotiation.",
   },
 ]
 
@@ -30,17 +30,17 @@ const experiences = [
   {
     icon: Chat01Icon,
     title: "Panel & Interactive Q&A",
-    text: "A closed-room conversation. Ideas are questioned, not just delivered, with direct access to the people on stage.",
+    text: "The panel talks with the room, behind closed doors. Challenge any idea you hear and put your questions straight to the people on stage.",
   },
   {
     icon: UserMultiple02Icon,
     title: "The Three Circles",
-    text: "Collaborative challenge. Work in teams on a real scenario, present your solution under pressure, and compete for the prize.",
+    text: "You join a team, work through a real scenario and present your solution under pressure. Teams compete for the prize.",
   },
   {
     icon: Door01Icon,
     title: "The Hot Seat",
-    text: "A real business, a real challenge. One participant is examined by the room, and offered practical help, not just opinions.",
+    text: "One participant brings a real challenge from their business. The room examines it with them, then offers practical help they can use.",
   },
 ]
 
@@ -48,8 +48,9 @@ export function Programme() {
   return (
     <section id="programme" className="border-t border-line bg-ink-soft py-24 sm:py-32">
       <div className={container}>
-        <SectionHeading eyebrow="The programme" title={<>Four disciplines. <em>One logic.</em></>}>
-          The sessions are curated as a single argument about how wealth is created, protected and carried with grace.
+        <SectionHeading eyebrow="The programme" title={<>Four disciplines, <em>taught as one.</em></>}>
+          The sessions build on each other into one argument: how you make wealth, how you protect it, and how you carry
+          yourself once you have it.
         </SectionHeading>
 
         <ol className="mt-16 divide-y divide-line border-y border-line">
@@ -68,7 +69,7 @@ export function Programme() {
         <div className="mt-24">
           <Reveal>
             <p className="eyebrow">Beyond the stage</p>
-            <h3 className="section-title mt-4 text-3xl text-ivory sm:text-4xl">Interactive by design</h3>
+            <h3 className="section-title mt-4 text-3xl text-ivory sm:text-4xl">Three ways you take part</h3>
           </Reveal>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {experiences.map((item, index) => (

@@ -4,18 +4,18 @@ import { Reveal } from "@/components/reveal"
 import { container, SectionHeading } from "@/components/landing/section-heading"
 
 const steps = [
-  { icon: Ticket01Icon, title: "Reserve your seat", text: "Choose a ticket and complete your payment securely." },
-  { icon: Mail01Icon, title: "Receive confirmation", text: "Confirmed participants hear from us directly by email." },
-  { icon: SquareLock02Icon, title: "Learn the venue", text: "The venue is revealed to you, and only you, ahead of the event." },
+  { icon: Ticket01Icon, title: "Reserve your seat", text: "Choose a ticket and pay securely through Paystack." },
+  { icon: Mail01Icon, title: "Hear from us", text: "Once we confirm your seat, we email you directly." },
+  { icon: SquareLock02Icon, title: "Get the venue", text: "We tell you, and only you, where to come ahead of the event." },
 ]
 
 export function Access() {
   return (
     <section id="access" className="border-t border-line py-24 sm:py-32">
       <div className={container}>
-        <SectionHeading eyebrow="Private by design" title={<>The venue is for <em>the room.</em></>} align="center">
-          Wealth Lab is deliberately closed. The venue is never published. It is shared only with confirmed participants,
-          so the conversations inside stay candid and the company stays curated.
+        <SectionHeading eyebrow="Access" title={<>Only the room <em>knows the venue.</em></>} align="center">
+          Wealth Lab is closed on purpose. We never publish the venue, and we share it only with confirmed participants.
+          That way the only people in the room are the ones we've confirmed, and they can speak candidly.
         </SectionHeading>
 
         <ol className="mx-auto mt-16 grid max-w-5xl gap-6 md:grid-cols-3">

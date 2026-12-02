@@ -4,15 +4,15 @@ import { container, SectionHeading } from "@/components/landing/section-heading"
 const principles = [
   {
     word: "Think",
-    text: "Wealth is a logic before it is a result. We examine how money, markets, risk and reputation really work, so decisions are made on reasoning, not rumour.",
+    text: "You have to understand wealth before you can build it. We look at how money, markets, risk and reputation work, so you can make decisions on reasoning and leave the rumours alone.",
   },
   {
     word: "Build",
-    text: "Assets, brands, relationships and health compound when they are built deliberately. Each session turns an idea into something you can start constructing on Monday.",
+    text: "Assets, brands, relationships and health all compound when you build them deliberately. Every session gives you something you can start on Monday.",
   },
   {
     word: "Execute",
-    text: "Insight without action is decoration. The room is designed to move you from understanding to commitment, with practitioners holding the standard.",
+    text: "Insight is no use until you act on it. We set up the room to push you from understanding to commitment, and the practitioners in it set the standard.",
   },
 ]
 
@@ -22,8 +22,8 @@ export function Philosophy() {
       <div className={container}>
         <div className="grid gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
           <SectionHeading eyebrow="The philosophy" title={<>Fortune sides with <em>him who dares.</em></>}>
-            Ratio Fortunae is the logic of wealth: the idea that fortune is not an accident to be waited for, but a
-            discipline to be studied, structured and practised. Wealth Lab exists for people willing to do that work in
+            Ratio Fortunae means the logic of wealth. Most people treat fortune as luck and wait for it. We treat it as
+            a discipline you can study, plan and practise, and Wealth Lab is for people who want to do that work in
             good company.
           </SectionHeading>
 
