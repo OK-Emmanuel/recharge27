@@ -9,14 +9,14 @@ const cards = [
     href: "/your-voice",
     eyebrow: "Your Voice",
     title: "Help shape the programme.",
-    text: "If you've been to Wealth Lab before, tell us what mattered, what we should do better and what you want next. We plan the programme around your answers.",
+    text: "Those who have been in the room before helped us shape the programme. If you've been to Wealth Lab before, share your insights with us.",
     cta: "Share your voice",
   },
   {
     href: "/wealth-courtiers",
     eyebrow: "The Wealth Courtiers",
-    title: "Grace in conduct. Excellence in service.",
-    text: "Wealth Courtiers are the volunteers we trust to make the two days go smoothly. They work behind the scenes, take the initiative when something needs doing, and learn from the company around them while they serve. We read every application carefully.",
+    title: "Become a Skilled Partner",
+    text: "Wealth Courtiers are the volunteers we trust to make everything go smoothly. They work behind the scenes, take the initiative when something needs doing, and learn from the company around them while they serve. We read every application carefully.",
     cta: "Become a Courtier",
   },
 ]
@@ -25,7 +25,7 @@ export function Community() {
   return (
     <section id="community" className="border-t border-line bg-ink-soft py-24 sm:py-32">
       <div className={container}>
-        <SectionHeading eyebrow="The community" title={<>Built by the people <em>who show up.</em></>}>
+        <SectionHeading eyebrow="The community" title={<>A Wealth Movement For Us By Us</>}>
           Participants tell us what belongs on the programme, and volunteers look after the room. Both hold themselves
           to the standard they come here to learn.
         </SectionHeading>

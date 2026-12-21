@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sendRegistrationNotification } from "@/lib/notifications"
-import { checkPayment, ngn } from "@/lib/tickets"
+import { checkPayment } from "@/lib/tickets"
 import { site } from "@/lib/site"
 
 const text = (value: unknown, max = 120) => (typeof value === "string" ? value.trim().slice(0, max) : "")
@@ -12,6 +12,7 @@ export async function POST(request: NextRequest) {
     const firstName = text(body.firstName)
     const lastName = text(body.lastName)
     const phone = text(body.phone, 30)
+    const discountCode = text(body.discountCode, 40)
     const isFlexiblePayment = body.isFlexiblePayment === true
 
     if (!email || !firstName || !lastName || !body.amount) {
@@ -19,11 +20,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Prices come from the server-side catalogue; the browser's amount is only validated against it.
-    const check = checkPayment({ tierName: body.tierName, amount: body.amount, isFlexiblePayment })
+    const check = checkPayment({
+      tierName: body.tierName,
+      amount: body.amount,
+      isFlexiblePayment,
+      discountCode: discountCode || undefined,
+    })
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 })
-    const { ticket } = check
+    const { ticket, effectivePrice: fullPrice, originalPrice } = check
     const amount = Number(body.amount)
-    const fullPrice = ngn(ticket)
 
     if (!process.env.PAYSTACK_SECRET_KEY) {
       console.error("PAYSTACK_SECRET_KEY is not configured")
@@ -39,6 +44,19 @@ export async function POST(request: NextRequest) {
       lastName,
       phone: phone || "Not provided",
       custom_fields: customFields,
+    }
+
+    if (check.discountCode) {
+      Object.assign(metadata, {
+        discountCode: check.discountCode,
+        originalPrice,
+        discountedPrice: fullPrice,
+      })
+      customFields.push({
+        display_name: "Discount Code",
+        variable_name: "discount_code",
+        value: `${check.discountCode} (50% off)`,
+      })
     }
 
     if (isFlexiblePayment) {
@@ -90,6 +108,8 @@ export async function POST(request: NextRequest) {
         isFlexiblePayment,
         fullPrice,
         balanceDue: fullPrice - amount,
+        discountCode: check.discountCode,
+        originalPrice,
       })
     } catch (notificationError) {
       console.error("Failed to send notification:", notificationError)

@@ -13,9 +13,8 @@ export function Access() {
   return (
     <section id="access" className="border-t border-line py-24 sm:py-32">
       <div className={container}>
-        <SectionHeading eyebrow="Access" title={<>Only the room <em>knows the venue.</em></>} align="center">
-          Wealth Lab is closed on purpose. We never publish the venue, and we share it only with confirmed participants.
-          That way the only people in the room are the ones we've confirmed, and they can speak candidly.
+        <SectionHeading eyebrow="Access" title={<>Confidentiality & Privacy</>} align="center">
+          Because of the nature of what we do, Wealth Lab is closed on purpose. That way the only people in the room are the ones we've confirmed, and everyone has the freedom of expression with their privacy respected.
         </SectionHeading>
 
         <ol className="mx-auto mt-16 grid max-w-5xl gap-6 md:grid-cols-3">

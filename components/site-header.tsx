@@ -9,7 +9,7 @@ import { site } from "@/lib/site"
 export const navLinks = [
   { href: "/#philosophy", label: "Philosophy" },
   { href: "/#programme", label: "Programme" },
-  { href: "/#speakers", label: "Speakers" },
+  { href: "/#testimonials", label: "Testimonials" },
   { href: "/#tickets", label: "Tickets" },
   { href: "/#access", label: "Access" },
 ] as const

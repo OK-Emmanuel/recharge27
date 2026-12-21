@@ -21,7 +21,7 @@ export function Philosophy() {
     <section id="philosophy" className="border-t border-line py-24 sm:py-32">
       <div className={container}>
         <div className="grid gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
-          <SectionHeading eyebrow="The philosophy" title={<>Fortune sides with <em>him who dares.</em></>}>
+          <SectionHeading eyebrow="The philosophy" title={<>Wealth is Strategic. So is Connection.</>}>
             Ratio Fortunae means the logic of wealth. Most people treat fortune as luck and wait for it. We treat it as
             a discipline you can study, plan and practise, and Wealth Lab is for people who want to do that work in
             good company.

@@ -24,7 +24,8 @@ export function SiteFooter() {
           <ul className="space-y-3">
             <li><Link href="/#philosophy" className={linkClass}>Philosophy</Link></li>
             <li><Link href="/#programme" className={linkClass}>Programme</Link></li>
-            <li><Link href="/#speakers" className={linkClass}>Speakers</Link></li>
+            <li><Link href="/#testimonials" className={linkClass}>Testimonials</Link></li>
+            {/* <li><Link href="/#speakers" className={linkClass}>Speakers</Link></li> */}
             <li><Link href="/#tickets" className={linkClass}>Tickets</Link></li>
             <li><Link href="/#faq" className={linkClass}>Questions</Link></li>
           </ul>

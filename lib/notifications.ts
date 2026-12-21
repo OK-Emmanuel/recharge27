@@ -10,6 +10,8 @@ export interface RegistrationNotice {
   isFlexiblePayment: boolean
   fullPrice: number
   balanceDue: number
+  discountCode?: string
+  originalPrice?: number
 }
 
 // Logs a new registration and forwards it to REGISTRATION_WEBHOOK_URL when configured.
@@ -22,6 +24,9 @@ export async function sendRegistrationNotification(registration: RegistrationNot
     price: registration.price,
     fullPrice: registration.fullPrice,
     balanceDue: registration.balanceDue,
+    ...(registration.discountCode
+      ? { discountCode: registration.discountCode, originalPrice: registration.originalPrice }
+      : {}),
     reference: registration.reference,
     status: registration.status,
     timestamp: new Date().toISOString(),
