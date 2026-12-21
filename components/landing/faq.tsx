@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "Who are the speakers?",
-    a: "Eight practitioners, each leading one session. We publish each name on its profile page as we confirm it.",
+    a: "We prioritize professionals and experienced practitioners over public speakers, all our facilitators are builders, not just speakers",
   },
 ]
 
@@ -62,7 +62,7 @@ export function FinalCta() {
         <h2 className="section-title mx-auto mt-6 max-w-4xl text-5xl text-ivory sm:text-7xl">
           The seat is yours <em>if you dare.</em>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-mist">Two days with eight practitioners, working out how to build wealth that lasts.</p>
+        <p className="mx-auto mt-6 max-w-xl text-lg text-mist">Three days futuristic intelligence, working out how to build wealth that lasts.</p>
         <Link href="/#tickets" className="btn-gold mt-10">
           Reserve your seat <Icon icon={ArrowRight01Icon} size={18} />
         </Link>

@@ -1,25 +1,37 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight01Icon, Calendar03Icon, LockKeyIcon, Mic01Icon, UserGroupIcon } from "@hugeicons/core-free-icons"
 import { Icon } from "@/components/icon"
 import { container } from "@/components/landing/section-heading"
-import { speakers } from "@/lib/speakers"
 import { site } from "@/lib/site"
 
 const facts = [
-  { icon: Calendar03Icon, label: "Two days", detail: `${speakers.length} sessions, meals included` },
-  { icon: Mic01Icon, label: `${speakers.length} speakers`, detail: "They practise what they teach" },
-  { icon: UserGroupIcon, label: "A closed room", detail: "Limited seats" },
-  { icon: LockKeyIcon, label: "Private venue", detail: "You get it once confirmed" },
+  { icon: Calendar03Icon, label: "Three days", detail: "Day 1 virtual, Day 2 and 3 in-person, meals included" },
+  { icon: Mic01Icon, label: "Credible Facilitators", detail: "People who have been-there-done-that" },
+  { icon: UserGroupIcon, label: "A closed room", detail: "Designed for a small circle" },
+  { icon: LockKeyIcon, label: "Execution-Focused", detail: "You do the dirty work you've postponed all year" },
 ]
 
 export function Hero() {
   return (
-    <section className="atmosphere relative isolate overflow-hidden">
+    <section className="relative isolate overflow-hidden bg-ink">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+        <Image
+          src="/room.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-75"
+        />
+        <div className="hero-room-scrim absolute inset-0" />
+      </div>
+
       <div className={`${container} relative z-10 pt-20 pb-16 sm:pt-28 sm:pb-24 lg:pt-36`}>
-        <p className="rise eyebrow flex items-center gap-4" style={{ "--delay": "100ms" } as React.CSSProperties}>
+        {/* <p className="rise eyebrow flex items-center gap-4" style={{ "--delay": "100ms" } as React.CSSProperties}>
           <span className="inline-block h-px w-10 bg-accent" aria-hidden />
           {site.name} {site.edition} &nbsp;·&nbsp; By reservation
-        </p>
+        </p> */}
 
         <h1
           className="rise section-title mt-8 text-[3.4rem] leading-[0.95] text-ivory sm:text-8xl lg:text-[9.5rem]"
@@ -44,18 +56,18 @@ export function Hero() {
             <Link href="/#tickets" className="btn-gold">
               Reserve your seat <Icon icon={ArrowRight01Icon} size={18} />
             </Link>
-            <Link href="/#speakers" className="btn-ghost">
+            {/* <Link href="/#speakers" className="btn-ghost">
               Meet the speakers
-            </Link>
+            </Link> */}
           </div>
         </div>
 
         <ul
-          className="rise mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4"
+          className="rise mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line/80 backdrop-blur-md lg:grid-cols-4"
           style={{ "--delay": "800ms" } as React.CSSProperties}
         >
           {facts.map((fact) => (
-            <li key={fact.label} className="flex items-center gap-4 bg-card px-5 py-6 sm:px-7">
+            <li key={fact.label} className="flex items-center gap-4 bg-card/90 px-5 py-6 sm:px-7">
               <Icon icon={fact.icon} size={26} className="shrink-0 text-gold-deep" />
               <div>
                 <p className="font-serif text-xl text-ivory sm:text-2xl">{fact.label}</p>

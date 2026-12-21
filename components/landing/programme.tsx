@@ -1,4 +1,4 @@
-import { Chat01Icon, Door01Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons"
+import { Chat01Icon, Door01Icon, Tick02Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons"
 import { Icon } from "@/components/icon"
 import { Reveal } from "@/components/reveal"
 import { container, SectionHeading } from "@/components/landing/section-heading"
@@ -10,9 +10,9 @@ const areas = [
     text: "Learn to structure your finances so your wealth grows and stays protected over a lifetime, from investing and tax to a retirement you plan for.",
   },
   {
-    title: "Health, Protection & Longevity",
-    line: "Protect your life, keep your health and stay capable for longer",
-    text: "We cover insurance, preventive care and a way of living you can sustain, because wealth is only useful if you have the health to enjoy it.",
+    title: "Brand, Authority & Power",
+    line: "Staying credible as AI changes the market, and reading business politics clearly",
+    text: "Build a brand people trust, and learn to read the power dynamics behind every serious negotiation.",
   },
   {
     title: "Influence, Etiquette & Elite Conduct",
@@ -20,9 +20,9 @@ const areas = [
     text: "Once you're in an influential room, you need to know how to behave in it. This session teaches the standards those rooms expect.",
   },
   {
-    title: "Brand, Authority & Power",
-    line: "Staying credible as AI changes the market, and reading business politics clearly",
-    text: "Build a brand people trust, and learn to read the power dynamics behind every serious negotiation.",
+    title: "Health, Protection & Longevity",
+    line: "Protect your life, keep your health and stay capable for longer",
+    text: "We cover insurance, preventive care and a way of living you can sustain, because wealth is only useful if you have the health to enjoy it.",
   },
 ]
 
@@ -44,11 +44,31 @@ const experiences = [
   },
 ]
 
+const hotSeatTracks = [
+  {
+    number: "01",
+    title: "Present a real business challenge",
+    intro: "Walk the room through what you're facing, explaining:",
+    points: ["The situation", "What you've tried", "What's at stake", "The kind of help you want"],
+  },
+  {
+    number: "02",
+    title: "Share a real business success",
+    intro: "Open up a win worth studying, explaining:",
+    points: [
+      "The success story",
+      "How you got there",
+      "How others can apply it",
+      "Answers to questions asked by fellow executives",
+    ],
+  },
+]
+
 export function Programme() {
   return (
     <section id="programme" className="border-t border-line bg-ink-soft py-24 sm:py-32">
       <div className={container}>
-        <SectionHeading eyebrow="The programme" title={<>Four disciplines, <em>taught as one.</em></>}>
+        <SectionHeading eyebrow="The programme" title={<>Four Areas We Are Tearing Apart</>}>
           The sessions build on each other into one argument: how you make wealth, how you protect it, and how you carry
           yourself once you have it.
         </SectionHeading>
@@ -68,8 +88,8 @@ export function Programme() {
 
         <div className="mt-24">
           <Reveal>
-            <p className="eyebrow">Beyond the stage</p>
-            <h3 className="section-title mt-4 text-3xl text-ivory sm:text-4xl">Three ways you take part</h3>
+            <p className="eyebrow">Beyond sitting and listening</p>
+            <h3 className="section-title mt-4 text-3xl text-ivory sm:text-4xl">It&apos;s a Community, Not an Event</h3>
           </Reveal>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {experiences.map((item, index) => (
@@ -81,6 +101,40 @@ export function Programme() {
             ))}
           </ul>
         </div>
+
+        <Reveal className="mt-16 overflow-hidden rounded-2xl border border-line bg-card">
+          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_1.35fr] lg:items-start lg:gap-14">
+            <div>
+              <p className="eyebrow">Hot seat structure</p>
+              <h3 className="section-title mt-4 text-3xl text-ivory sm:text-4xl">
+                What&apos;s the Hot Seat <em>about?</em>
+              </h3>
+              <p className="mt-5 leading-relaxed text-pretty text-mist">
+                Our program is designed to be small and to only include experienced professionals like you, to help you
+                break through a real business challenge by giving you honest, practical feedback you wouldn&apos;t get
+                on your own.
+              </p>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              {hotSeatTracks.map((track) => (
+                <div key={track.number} className="rounded-xl border border-line bg-ink-soft/70 p-6 sm:p-7">
+                  <span className="font-serif text-2xl font-light text-gold-deep">{track.number}</span>
+                  <h4 className="mt-3 font-serif text-2xl text-ivory">{track.title}</h4>
+                  <p className="mt-2 text-sm leading-relaxed text-mist">{track.intro}</p>
+                  <ul className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm text-mist">
+                    {track.points.map((point) => (
+                      <li key={point} className="flex items-start gap-2.5">
+                        <Icon icon={Tick02Icon} size={16} className="mt-0.5 shrink-0 text-accent-bright" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   )
