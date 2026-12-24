@@ -7,6 +7,8 @@ export interface DiscountCodeRecord {
   maxUses: number
   usesCount: number
   note: string
+  allowedTier?: string | null
+  assignedEmail?: string | null
   usedBy: string | null
   usedAt: string | null
   usedReference: string | null
@@ -22,7 +24,7 @@ export interface DiscountCodesJsonDocument {
 
 export type DiscountEvaluation =
   | { ok: true; record: DiscountCodeRecord }
-  | { ok: false; reason: "not_found" | "blocked" | "used"; error: string }
+  | { ok: false; reason: "not_found" | "blocked" | "used" | "wrong_tier" | "wrong_email"; error: string }
 
 const CODE_PATTERN = /^[A-Z0-9][A-Z0-9_-]{2,31}$/
 const RANDOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -53,7 +55,10 @@ export function generateDiscountCode(prefix = "WL"): string {
   return `${cleanPrefix}-${suffix}`
 }
 
-export function evaluateDiscountCode(record: DiscountCodeRecord | null | undefined): DiscountEvaluation {
+export function evaluateDiscountCode(
+  record: DiscountCodeRecord | null | undefined,
+  context?: { tierId?: string | null; email?: string | null },
+): DiscountEvaluation {
   if (!record) {
     return { ok: false, reason: "not_found", error: "Code not recognized." }
   }
@@ -62,6 +67,29 @@ export function evaluateDiscountCode(record: DiscountCodeRecord | null | undefin
   }
   if (record.status === "used" || record.usesCount >= record.maxUses) {
     return { ok: false, reason: "used", error: "This code has already been used." }
+  }
+  if (record.allowedTier && context?.tierId) {
+    const allowed = record.allowedTier.trim().toLowerCase()
+    const requested = context.tierId.trim().toLowerCase()
+    if (allowed !== requested) {
+      const label = allowed.toUpperCase() === "VIP" ? "VIP" : `${allowed[0].toUpperCase()}${allowed.slice(1)}`
+      return {
+        ok: false,
+        reason: "wrong_tier",
+        error: `This code is only valid for the ${label} ticket.`,
+      }
+    }
+  }
+  if (record.assignedEmail && context?.email) {
+    const assigned = record.assignedEmail.trim().toLowerCase()
+    const requested = context.email.trim().toLowerCase()
+    if (assigned !== requested) {
+      return {
+        ok: false,
+        reason: "wrong_email",
+        error: "This code is personal to another email address.",
+      }
+    }
   }
   return { ok: true, record }
 }
@@ -240,6 +268,14 @@ export function parseDiscountCodesJson(
       maxUses,
       usesCount,
       note: typeof item.note === "string" ? item.note.trim().slice(0, 240) : "",
+      allowedTier:
+        typeof item.allowedTier === "string" && item.allowedTier.trim()
+          ? item.allowedTier.trim().toLowerCase().slice(0, 32)
+          : null,
+      assignedEmail:
+        typeof item.assignedEmail === "string" && item.assignedEmail.trim()
+          ? item.assignedEmail.trim().toLowerCase().slice(0, 254)
+          : null,
       usedBy: typeof item.usedBy === "string" && item.usedBy.trim() ? item.usedBy.trim().slice(0, 180) : null,
       usedAt: asIsoOrNull(item.usedAt),
       usedReference:

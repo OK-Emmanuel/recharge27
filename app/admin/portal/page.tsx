@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Users, MessageSquare, FlaskConical, Star, Bell, MessageCircle, CheckCircle, Download, SlidersHorizontal, Ticket } from "@/components/icons"
+import { Users, MessageSquare, FlaskConical, Star, Bell, MessageCircle, CheckCircle, Download, SlidersHorizontal, Ticket, Mail } from "@/components/icons"
 
 export default async function AdminPortalPage() {
   const session = await auth()
@@ -24,6 +24,13 @@ export default async function AdminPortalPage() {
       description: "Create single-use codes, block or activate existing ones, and export/import JSON",
       href: "/admin/portal/discount-codes",
       icon: Ticket,
+      color: "text-[var(--accent)]",
+    },
+    {
+      title: "Email & Campaigns",
+      description: "Preview templates, manage JSON audiences, send tests, and trigger deduplicated SendGrid campaigns",
+      href: "/admin/portal/emails",
+      icon: Mail,
       color: "text-[var(--accent)]",
     },
     {

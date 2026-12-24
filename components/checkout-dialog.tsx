@@ -67,7 +67,7 @@ export function CheckoutDialog({
       const response = await fetch("/api/discount/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: trimmed }),
+        body: JSON.stringify({ code: trimmed, tierId: ticket.id, email: form.email || undefined }),
       })
       const data = (await response.json()) as {
         valid?: boolean

@@ -19,6 +19,7 @@ import {
   Image01Icon,
   LinkSquare02Icon,
   Logout01Icon,
+  Mail01Icon,
   Megaphone01Icon,
   Menu01Icon,
   Message01Icon,
@@ -67,6 +68,7 @@ export const FolderOpen = make(FolderOpenIcon)
 export const Home = make(Home01Icon)
 export const ImageGlyph = make(Image01Icon)
 export const LogOut = make(Logout01Icon)
+export const Mail = make(Mail01Icon)
 export const Megaphone = make(Megaphone01Icon)
 export const Menu = make(Menu01Icon)
 export const MessageCircle = make(Comment01Icon)
