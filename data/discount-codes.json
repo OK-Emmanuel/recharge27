@@ -1,0 +1,19 @@
+{
+  "codes": [
+    {
+      "code": "WEALTHLAB50",
+      "discountPercent": 50,
+      "status": "used",
+      "maxUses": 1,
+      "usesCount": 1,
+      "note": "Initial 50% assistance code — already used and retired.",
+      "usedBy": "Redeemed prior to dynamic code rollout",
+      "usedAt": "2026-12-24T00:00:00.000Z",
+      "usedReference": null,
+      "paymentConfirmedAt": "2026-12-24T00:00:00.000Z",
+      "createdAt": "2026-12-21T00:00:00.000Z",
+      "updatedAt": "2026-12-24T00:00:00.000Z",
+      "createdBy": "system"
+    }
+  ]
+}

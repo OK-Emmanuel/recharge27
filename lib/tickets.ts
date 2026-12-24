@@ -2,9 +2,6 @@
 export const NGN_PER_USD = 1000
 // Flexible payments must commit at least this share of the full price up front.
 export const MIN_INSTALMENT_SHARE = 0.5
-// Reusable assistance code that reduces ticket pricing by 50%.
-export const DISCOUNT_CODE = "WEALTHLAB50"
-export const DISCOUNT_RATE = 0.5
 
 export type AccommodationPolicy = "included" | "assisted"
 
@@ -75,18 +72,22 @@ export const tickets: readonly Ticket[] = [
 
 export const ngn = (ticket: Pick<Ticket, "usd">) => ticket.usd * NGN_PER_USD
 
-export const normalizeDiscountCode = (code: unknown): string =>
-  typeof code === "string" ? code.trim().toUpperCase() : ""
-
-export const isValidDiscountCode = (code: unknown): boolean => normalizeDiscountCode(code) === DISCOUNT_CODE
-
-export const discountedNgn = (ticket: Pick<Ticket, "usd">, discountCode?: unknown): number => {
-  const base = ngn(ticket)
-  return isValidDiscountCode(discountCode) ? Math.round(base * (1 - DISCOUNT_RATE)) : base
+function validDiscountPercent(discountPercent?: number): number {
+  if (typeof discountPercent !== "number" || !Number.isFinite(discountPercent)) return 0
+  if (discountPercent <= 0 || discountPercent >= 100) return 0
+  return discountPercent
 }
 
-export const discountedUsd = (ticket: Pick<Ticket, "usd">, discountCode?: unknown): number =>
-  isValidDiscountCode(discountCode) ? Math.round(ticket.usd * (1 - DISCOUNT_RATE)) : ticket.usd
+export const discountedNgn = (ticket: Pick<Ticket, "usd">, discountPercent?: number): number => {
+  const base = ngn(ticket)
+  const percent = validDiscountPercent(discountPercent)
+  return percent > 0 ? Math.round(base * (1 - percent / 100)) : base
+}
+
+export const discountedUsd = (ticket: Pick<Ticket, "usd">, discountPercent?: number): number => {
+  const percent = validDiscountPercent(discountPercent)
+  return percent > 0 ? Math.round(ticket.usd * (1 - percent / 100)) : ticket.usd
+}
 
 export const formatNgn = (amount: number) => `₦${amount.toLocaleString("en-NG")}`
 export const formatUsd = (amount: number) => `$${amount.toLocaleString("en-US")}`
@@ -95,8 +96,13 @@ export function findTicket(name: unknown): Ticket | undefined {
   return tickets.find((ticket) => ticket.name === name)
 }
 
-export const minInstalment = (ticket: Pick<Ticket, "usd">, discountCode?: unknown) =>
-  Math.ceil(discountedNgn(ticket, discountCode) * MIN_INSTALMENT_SHARE)
+export const minInstalment = (ticket: Pick<Ticket, "usd">, discountPercent?: number) =>
+  Math.ceil(discountedNgn(ticket, discountPercent) * MIN_INSTALMENT_SHARE)
+
+export interface AppliedDiscount {
+  code: string
+  discountPercent: number
+}
 
 export type PaymentCheck =
   | {
@@ -105,32 +111,32 @@ export type PaymentCheck =
       originalPrice: number
       effectivePrice: number
       discountCode?: string
+      discountPercent?: number
     }
   | { ok: false; error: string }
 
-// The payment API trusts the server-side catalogue, never the amount sent by the browser.
+// The payment API trusts the server-side catalogue and verified discount record, never the browser.
 export function checkPayment(input: {
   tierName: unknown
   amount: unknown
   isFlexiblePayment?: unknown
-  discountCode?: unknown
+  discount?: AppliedDiscount | null
 }): PaymentCheck {
   const ticket = findTicket(input.tierName)
   if (!ticket) return { ok: false, error: "Unknown ticket" }
   const amount = Number(input.amount)
   if (!Number.isInteger(amount)) return { ok: false, error: "Invalid amount" }
 
-  const normalizedCode = normalizeDiscountCode(input.discountCode)
-  if (normalizedCode && normalizedCode !== DISCOUNT_CODE) {
-    return { ok: false, error: "Invalid discount code" }
-  }
-
+  const discountPercent = validDiscountPercent(input.discount?.discountPercent)
   const originalPrice = ngn(ticket)
-  const effectivePrice = discountedNgn(ticket, normalizedCode)
-  const discountMeta = normalizedCode ? { discountCode: normalizedCode } : {}
+  const effectivePrice = discountedNgn(ticket, discountPercent)
+  const discountMeta =
+    input.discount && discountPercent > 0
+      ? { discountCode: input.discount.code, discountPercent }
+      : {}
 
   if (input.isFlexiblePayment === true) {
-    if (amount < minInstalment(ticket, normalizedCode) || amount > effectivePrice) {
+    if (amount < minInstalment(ticket, discountPercent) || amount > effectivePrice) {
       return { ok: false, error: "Amount outside the allowed range" }
     }
     return { ok: true, ticket, originalPrice, effectivePrice, ...discountMeta }

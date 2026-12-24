@@ -11,10 +11,9 @@ import {
   discountedUsd,
   formatNgn,
   formatUsd,
-  isValidDiscountCode,
   minInstalment,
   ngn,
-  normalizeDiscountCode,
+  type AppliedDiscount,
   type Ticket,
 } from "@/lib/tickets"
 
@@ -36,15 +35,17 @@ export function CheckoutDialog({
   const [form, setForm] = useState(emptyForm)
   const [showCodeField, setShowCodeField] = useState(false)
   const [codeInput, setCodeInput] = useState("")
-  const [appliedCode, setAppliedCode] = useState<string | null>(null)
+  const [checkingCode, setCheckingCode] = useState(false)
+  const [appliedDiscount, setAppliedDiscount] = useState<AppliedDiscount | null>(null)
   const [codeError, setCodeError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const basePrice = ngn(ticket)
-  const fullPrice = discountedNgn(ticket, appliedCode)
-  const effectiveUsd = discountedUsd(ticket, appliedCode)
-  const minAmount = minInstalment(ticket, appliedCode)
+  const discountPercent = appliedDiscount?.discountPercent ?? 0
+  const fullPrice = discountedNgn(ticket, discountPercent)
+  const effectiveUsd = discountedUsd(ticket, discountPercent)
+  const minAmount = minInstalment(ticket, discountPercent)
   const partial = Number.parseInt(form.partialAmount, 10) || 0
   const partialValid = partial >= minAmount && partial <= fullPrice
   const amount = mode === "full" ? fullPrice : partial
@@ -54,25 +55,44 @@ export function CheckoutDialog({
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value }),
   })
 
-  function applyDiscountCode() {
-    const normalized = normalizeDiscountCode(codeInput)
-    if (!normalized) {
+  async function applyDiscountCode() {
+    const trimmed = codeInput.trim()
+    if (!trimmed) {
       setCodeError("Enter a code.")
       return
     }
-    if (!isValidDiscountCode(normalized)) {
-      setCodeError("Code not recognized.")
-      return
-    }
-    setAppliedCode(normalized)
-    setCodeInput("")
+    setCheckingCode(true)
     setCodeError(null)
-    setShowCodeField(false)
-    setError(null)
+    try {
+      const response = await fetch("/api/discount/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: trimmed }),
+      })
+      const data = (await response.json()) as {
+        valid?: boolean
+        code?: string
+        discountPercent?: number
+        error?: string
+      }
+      if (!response.ok || !data.valid || !data.code || !data.discountPercent) {
+        setCodeError(data.error || "Code not recognized.")
+        return
+      }
+      setAppliedDiscount({ code: data.code, discountPercent: data.discountPercent })
+      setCodeInput("")
+      setCodeError(null)
+      setShowCodeField(false)
+      setError(null)
+    } catch {
+      setCodeError("Unable to verify code. Please try again.")
+    } finally {
+      setCheckingCode(false)
+    }
   }
 
   function removeDiscountCode() {
-    setAppliedCode(null)
+    setAppliedDiscount(null)
     setCodeInput("")
     setCodeError(null)
     setError(null)
@@ -97,12 +117,17 @@ export function CheckoutDialog({
           firstName: form.firstName,
           lastName: form.lastName,
           phone: form.phone || undefined,
-          ...(appliedCode ? { discountCode: appliedCode } : {}),
+          ...(appliedDiscount ? { discountCode: appliedDiscount.code } : {}),
           ...(mode === "instalment" ? { isFlexiblePayment: true, fullPrice, partialAmount: partial } : {}),
         }),
       })
       const data = await response.json()
-      if (!response.ok) throw new Error(data.error || "We could not start your payment.")
+      if (!response.ok) {
+        if (response.status === 409 && appliedDiscount) {
+          setAppliedDiscount(null)
+        }
+        throw new Error(data.error || "We could not start your payment.")
+      }
       window.location.href = data.authorization_url
     } catch (caught: unknown) {
       setError(caught instanceof Error ? caught.message : "We could not start your payment.")
@@ -117,7 +142,7 @@ export function CheckoutDialog({
         <DialogTitle>{ticket.name} ticket</DialogTitle>
         <DialogDescription>
           {ticket.summary}{" "}
-          {appliedCode ? (
+          {appliedDiscount ? (
             <>
               <span className="line-through opacity-60">{formatNgn(basePrice)}</span>{" "}
               <span className="text-ivory">
@@ -195,9 +220,11 @@ export function CheckoutDialog({
           )}
 
           <div className="pt-1">
-            {appliedCode ? (
+            {appliedDiscount ? (
               <div className="flex items-center justify-between text-xs text-mist">
-                <span>50% discount applied ({formatNgn(fullPrice)})</span>
+                <span>
+                  {appliedDiscount.discountPercent}% discount applied ({formatNgn(fullPrice)})
+                </span>
                 <button
                   type="button"
                   disabled={loading}
@@ -218,7 +245,7 @@ export function CheckoutDialog({
                     autoCapitalize="characters"
                     autoComplete="off"
                     value={codeInput}
-                    disabled={loading}
+                    disabled={loading || checkingCode}
                     onChange={(event) => {
                       setCodeInput(event.target.value)
                       if (codeError) setCodeError(null)
@@ -226,18 +253,18 @@ export function CheckoutDialog({
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
                         event.preventDefault()
-                        applyDiscountCode()
+                        void applyDiscountCode()
                       }
                     }}
                     className="h-9 text-xs tracking-wider uppercase"
                   />
                   <button
                     type="button"
-                    disabled={loading}
-                    onClick={applyDiscountCode}
+                    disabled={loading || checkingCode}
+                    onClick={() => void applyDiscountCode()}
                     className="h-9 shrink-0 cursor-pointer rounded-md border border-line px-3.5 text-xs text-mist transition-colors hover:border-accent-bright hover:text-ivory disabled:opacity-50"
                   >
-                    Apply
+                    {checkingCode ? "Checking..." : "Apply"}
                   </button>
                 </div>
                 {codeError && <p className="text-xs text-danger">{codeError}</p>}
@@ -260,7 +287,7 @@ export function CheckoutDialog({
             </p>
           )}
 
-          <button type="submit" disabled={loading || (mode === "instalment" && !partialValid)} className="btn-gold w-full disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={loading || checkingCode || (mode === "instalment" && !partialValid)} className="btn-gold w-full disabled:cursor-not-allowed disabled:opacity-50">
             {loading ? (
               <>
                 <Icon icon={Loading03Icon} size={18} className="animate-spin" /> Processing

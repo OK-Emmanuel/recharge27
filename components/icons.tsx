@@ -31,6 +31,7 @@ import {
   Target01Icon,
   TestTube01Icon,
   Tick02Icon,
+  Ticket01Icon,
   UserIcon,
   UserMultiple02Icon,
   UserRemove01Icon,
@@ -76,6 +77,7 @@ export const Send = make(SentIcon)
 export const SlidersHorizontal = make(SlidersHorizontalIcon)
 export const Star = make(StarIcon)
 export const Target = make(Target01Icon)
+export const Ticket = make(Ticket01Icon)
 export const User = make(UserIcon)
 export const UserX = make(UserRemove01Icon)
 export const Users = make(UserMultiple02Icon)

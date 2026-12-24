@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import crypto from "node:crypto"
+import { confirmDiscountCodePayment } from "@/lib/discount-codes-store"
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,17 +21,25 @@ export async function POST(request: NextRequest) {
     const event = JSON.parse(body)
 
     if (event.event === "charge.success") {
+      if (event.data?.metadata?.discountCode) {
+        await confirmDiscountCodePayment(event.data.metadata.discountCode, event.data.reference).catch(
+          (confirmError: unknown) => {
+            console.error("Failed to confirm discount code payment:", confirmError)
+          },
+        )
+      }
       console.log("PAYMENT SUCCESSFUL:", {
         reference: event.data.reference,
         status: event.data.status === "success" ? "successful" : "failed",
         tierName: event.data.metadata?.tierName,
+        discountCode: event.data.metadata?.discountCode,
         amount: event.data.amount / 100, // from kobo
         paidAt: event.data.paid_at,
       })
     }
 
     return NextResponse.json({ message: "Webhook processed" })
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Webhook processing error:", error)
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 })
   }

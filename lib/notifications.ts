@@ -11,6 +11,7 @@ export interface RegistrationNotice {
   fullPrice: number
   balanceDue: number
   discountCode?: string
+  discountPercent?: number
   originalPrice?: number
 }
 
@@ -25,7 +26,11 @@ export async function sendRegistrationNotification(registration: RegistrationNot
     fullPrice: registration.fullPrice,
     balanceDue: registration.balanceDue,
     ...(registration.discountCode
-      ? { discountCode: registration.discountCode, originalPrice: registration.originalPrice }
+      ? {
+          discountCode: registration.discountCode,
+          discountPercent: registration.discountPercent,
+          originalPrice: registration.originalPrice,
+        }
       : {}),
     reference: registration.reference,
     status: registration.status,

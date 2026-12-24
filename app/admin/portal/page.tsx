@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Users, MessageSquare, FlaskConical, Star, Bell, MessageCircle, CheckCircle, Download, SlidersHorizontal } from "@/components/icons"
+import { Users, MessageSquare, FlaskConical, Star, Bell, MessageCircle, CheckCircle, Download, SlidersHorizontal, Ticket } from "@/components/icons"
 
 export default async function AdminPortalPage() {
   const session = await auth()
@@ -17,6 +17,13 @@ export default async function AdminPortalPage() {
       description: "Manually review volunteer applications, record decisions, and keep internal notes",
       href: "/admin/portal/wealth-courtiers",
       icon: Users,
+      color: "text-[var(--accent)]",
+    },
+    {
+      title: "Discount Codes",
+      description: "Create single-use codes, block or activate existing ones, and export/import JSON",
+      href: "/admin/portal/discount-codes",
+      icon: Ticket,
       color: "text-[var(--accent)]",
     },
     {
