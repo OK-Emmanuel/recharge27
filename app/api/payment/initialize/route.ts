@@ -7,10 +7,33 @@ import {
   releaseDiscountCodeClaim,
 } from "@/lib/discount-codes-store"
 import { sendRegistrationNotification } from "@/lib/notifications"
-import { checkPayment, type AppliedDiscount } from "@/lib/tickets"
+import { checkPayment, findTicket, type AppliedDiscount } from "@/lib/tickets"
 import { site } from "@/lib/site"
 
 const text = (value: unknown, max = 120) => (typeof value === "string" ? value.trim().slice(0, max) : "")
+
+function resolveCallbackBaseUrl(request: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "")
+  const isLocalOrPlaceholder =
+    !configured ||
+    configured.includes("localhost") ||
+    configured.includes("127.0.0.1") ||
+    configured.includes("wealthlab.example")
+
+  if (!isLocalOrPlaceholder) return configured
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https"
+  if (forwardedHost && !forwardedHost.includes("localhost") && !forwardedHost.includes("127.0.0.1")) {
+    return `${forwardedProto}://${forwardedHost}`.replace(/\/+$/, "")
+  }
+
+  const requestOrigin = request.nextUrl.origin.replace(/\/+$/, "")
+  if (requestOrigin && !requestOrigin.includes("wealthlab.example")) {
+    return requestOrigin
+  }
+  return site.url
+}
 
 export async function POST(request: NextRequest) {
   let claimedCode: string | null = null
@@ -29,10 +52,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
+    const requestedTicket = findTicket(body.tierName)
     let verifiedDiscount: AppliedDiscount | null = null
     if (rawDiscountCode) {
       const existing = await getDiscountCode(rawDiscountCode)
-      const evaluation = evaluateDiscountCode(existing)
+      const evaluation = evaluateDiscountCode(existing, {
+        tierId: requestedTicket?.id ?? null,
+        email,
+      })
       if (!evaluation.ok) {
         return NextResponse.json({ error: evaluation.error }, { status: 400 })
       }
@@ -61,7 +88,10 @@ export async function POST(request: NextRequest) {
     // Atomically consume one use of the discount code right before initializing Paystack.
     if (verifiedDiscount) {
       claimedBy = `${firstName} ${lastName} <${email}>`
-      const claim = await claimDiscountCode(verifiedDiscount.code, claimedBy)
+      const claim = await claimDiscountCode(verifiedDiscount.code, claimedBy, {
+        tierId: ticket.id,
+        email,
+      })
       if (!claim.ok) {
         return NextResponse.json({ error: claim.error }, { status: 409 })
       }
@@ -108,6 +138,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const callbackBaseUrl = resolveCallbackBaseUrl(request)
+
     const response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: {
@@ -118,7 +150,7 @@ export async function POST(request: NextRequest) {
         email,
         amount: amount * 100, // kobo
         currency: "NGN",
-        callback_url: `${site.url}/thank-you`,
+        callback_url: `${callbackBaseUrl}/thank-you`,
         metadata,
       }),
     })

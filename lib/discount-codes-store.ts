@@ -4,6 +4,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import path from "node:path"
 import {
   evaluateDiscountCode,
+  generateDiscountCode,
   normalizeDiscountCode,
   parseDiscountCodesJson,
   serializeDiscountCodesJson,
@@ -42,6 +43,8 @@ type DbRow = {
   max_uses: number
   uses_count: number
   note: string
+  allowed_tier: string | null
+  assigned_email: string | null
   used_by: string | null
   used_at: string | null
   used_reference: string | null
@@ -86,6 +89,8 @@ function mapRow(row: DbRow): DiscountCodeRecord {
     maxUses: Number(row.max_uses),
     usesCount: Number(row.uses_count),
     note: String(row.note ?? ""),
+    allowedTier: row.allowed_tier ?? null,
+    assignedEmail: row.assigned_email ?? null,
     usedBy: row.used_by ?? null,
     usedAt: row.used_at ?? null,
     usedReference: row.used_reference ?? null,
@@ -106,6 +111,8 @@ async function ensureTable(sql: ReturnType<typeof pgClient>) {
         max_uses INTEGER NOT NULL DEFAULT 1 CHECK (max_uses >= 1),
         uses_count INTEGER NOT NULL DEFAULT 0 CHECK (uses_count >= 0),
         note TEXT NOT NULL DEFAULT '',
+        allowed_tier TEXT,
+        assigned_email TEXT,
         used_by TEXT,
         used_at TIMESTAMPTZ,
         used_reference TEXT,
@@ -115,17 +122,21 @@ async function ensureTable(sql: ReturnType<typeof pgClient>) {
         created_by TEXT
       )
     `
+    await sql`ALTER TABLE discount_codes ADD COLUMN IF NOT EXISTS allowed_tier TEXT`
+    await sql`ALTER TABLE discount_codes ADD COLUMN IF NOT EXISTS assigned_email TEXT`
     const countRows = await sql`SELECT count(*)::int AS total FROM discount_codes`
     if (Number(countRows[0]?.total ?? 0) === 0) {
       for (const seed of getSeedCodes()) {
         await sql`
           INSERT INTO discount_codes (
             code, discount_percent, status, max_uses, uses_count, note,
+            allowed_tier, assigned_email,
             used_by, used_at, used_reference, payment_confirmed_at,
             created_at, updated_at, created_by
           )
           VALUES (
             ${seed.code}, ${seed.discountPercent}, ${seed.status}, ${seed.maxUses}, ${seed.usesCount}, ${seed.note},
+            ${seed.allowedTier ?? null}, ${seed.assignedEmail ?? null},
             ${seed.usedBy}, ${seed.usedAt}, ${seed.usedReference}, ${seed.paymentConfirmedAt},
             ${seed.createdAt}, ${seed.updatedAt}, ${seed.createdBy}
           )
@@ -194,6 +205,7 @@ export async function listDiscountCodes(): Promise<DiscountCodeRecord[]> {
   const rows = await sql`
     SELECT
       code, discount_percent, status, max_uses, uses_count, note,
+      allowed_tier, assigned_email,
       used_by, used_at::text, used_reference, payment_confirmed_at::text,
       created_at::text, updated_at::text, created_by
     FROM discount_codes
@@ -218,6 +230,7 @@ export async function getDiscountCode(rawCode: unknown): Promise<DiscountCodeRec
   const rows = await sql`
     SELECT
       code, discount_percent, status, max_uses, uses_count, note,
+      allowed_tier, assigned_email,
       used_by, used_at::text, used_reference, payment_confirmed_at::text,
       created_at::text, updated_at::text, created_by
     FROM discount_codes
@@ -233,10 +246,14 @@ export async function createDiscountCode(input: {
   maxUses: number
   note: string
   status?: "active" | "blocked"
+  allowedTier?: string | null
+  assignedEmail?: string | null
   createdBy?: string | null
 }): Promise<{ ok: true; record: DiscountCodeRecord } | { ok: false; error: string; status: number }> {
   const code = normalizeDiscountCode(input.code)
   const status = input.status === "blocked" ? "blocked" : "active"
+  const allowedTier = input.allowedTier ? input.allowedTier.trim().toLowerCase() : null
+  const assignedEmail = input.assignedEmail ? input.assignedEmail.trim().toLowerCase() : null
   const now = new Date().toISOString()
 
   if (!usePostgres()) {
@@ -252,6 +269,8 @@ export async function createDiscountCode(input: {
         maxUses: input.maxUses,
         usesCount: 0,
         note: input.note,
+        allowedTier,
+        assignedEmail,
         usedBy: null,
         usedAt: null,
         usedReference: null,
@@ -269,14 +288,15 @@ export async function createDiscountCode(input: {
   await ensureTable(sql)
   const rows = await sql`
     INSERT INTO discount_codes (
-      code, discount_percent, status, max_uses, uses_count, note, created_by
+      code, discount_percent, status, max_uses, uses_count, note, allowed_tier, assigned_email, created_by
     )
     VALUES (
-      ${code}, ${input.discountPercent}, ${status}, ${input.maxUses}, 0, ${input.note}, ${input.createdBy ?? null}
+      ${code}, ${input.discountPercent}, ${status}, ${input.maxUses}, 0, ${input.note}, ${allowedTier}, ${assignedEmail}, ${input.createdBy ?? null}
     )
     ON CONFLICT (code) DO NOTHING
     RETURNING
       code, discount_percent, status, max_uses, uses_count, note,
+      allowed_tier, assigned_email,
       used_by, used_at::text, used_reference, payment_confirmed_at::text,
       created_at::text, updated_at::text, created_by
   `
@@ -371,6 +391,7 @@ export async function updateDiscountCode(
     WHERE code = ${code}
     RETURNING
       code, discount_percent, status, max_uses, uses_count, note,
+      allowed_tier, assigned_email,
       used_by, used_at::text, used_reference, payment_confirmed_at::text,
       created_at::text, updated_at::text, created_by
   `
@@ -434,11 +455,13 @@ export async function importDiscountCodes(
     await sql`
       INSERT INTO discount_codes (
         code, discount_percent, status, max_uses, uses_count, note,
+        allowed_tier, assigned_email,
         used_by, used_at, used_reference, payment_confirmed_at,
         created_at, updated_at, created_by
       )
       VALUES (
         ${item.code}, ${item.discountPercent}, ${item.status}, ${item.maxUses}, ${item.usesCount}, ${item.note},
+        ${item.allowedTier ?? null}, ${item.assignedEmail ?? null},
         ${item.usedBy}, ${item.usedAt}, ${item.usedReference}, ${item.paymentConfirmedAt},
         ${item.createdAt}, now(), ${item.createdBy}
       )
@@ -448,6 +471,8 @@ export async function importDiscountCodes(
         max_uses = EXCLUDED.max_uses,
         uses_count = EXCLUDED.uses_count,
         note = EXCLUDED.note,
+        allowed_tier = EXCLUDED.allowed_tier,
+        assigned_email = EXCLUDED.assigned_email,
         used_by = EXCLUDED.used_by,
         used_at = EXCLUDED.used_at,
         used_reference = EXCLUDED.used_reference,
@@ -462,19 +487,22 @@ export async function importDiscountCodes(
 export async function claimDiscountCode(
   rawCode: unknown,
   usedBy: string,
+  context?: { tierId?: string | null; email?: string | null },
 ): Promise<
   | { ok: true; record: DiscountCodeRecord }
-  | { ok: false; reason: "not_found" | "blocked" | "used"; error: string }
+  | { ok: false; reason: "not_found" | "blocked" | "used" | "wrong_tier" | "wrong_email"; error: string }
 > {
   const code = normalizeDiscountCode(rawCode)
   if (!code) return { ok: false, reason: "not_found", error: "Code not recognized." }
   const cleanUser = usedBy.trim().slice(0, 180)
+  const requestedTier = context?.tierId ? context.tierId.trim().toLowerCase() : null
+  const requestedEmail = context?.email ? context.email.trim().toLowerCase() : null
 
   if (!usePostgres()) {
     return withFileLock(async () => {
       const codes = await readJsonFileCodes()
       const idx = codes.findIndex((item) => item.code === code)
-      const check = evaluateDiscountCode(idx >= 0 ? codes[idx] : null)
+      const check = evaluateDiscountCode(idx >= 0 ? codes[idx] : null, context)
       if (!check.ok) return check
       const now = new Date().toISOString()
       const current = codes[idx]
@@ -507,8 +535,11 @@ export async function claimDiscountCode(
     WHERE code = ${code}
       AND status = 'active'
       AND uses_count < max_uses
+      AND (allowed_tier IS NULL OR ${requestedTier}::text IS NULL OR lower(allowed_tier) = ${requestedTier})
+      AND (assigned_email IS NULL OR ${requestedEmail}::text IS NULL OR lower(assigned_email) = ${requestedEmail})
     RETURNING
       code, discount_percent, status, max_uses, uses_count, note,
+      allowed_tier, assigned_email,
       used_by, used_at::text, used_reference, payment_confirmed_at::text,
       created_at::text, updated_at::text, created_by
   `
@@ -516,8 +547,65 @@ export async function claimDiscountCode(
     return { ok: true, record: mapRow(rows[0] as DbRow) }
   }
   const existing = await getDiscountCode(code)
-  const evaluation = evaluateDiscountCode(existing)
+  const evaluation = evaluateDiscountCode(existing, context)
   return evaluation.ok ? { ok: false, reason: "used", error: "This code has already been used." } : evaluation
+}
+
+// Automatically generates (or reuses/switches) a unique single-use tier-locked discount code
+// when a returning participant clicks their preferred ticket category from the alumni email.
+export async function issueAlumniDiscountCode(input: {
+  email: string
+  name: string
+  tierId: string
+  discountPercent: number
+}): Promise<{ ok: true; record: DiscountCodeRecord } | { ok: false; error: string }> {
+  const email = input.email.trim().toLowerCase()
+  const tierId = input.tierId.trim().toLowerCase()
+  const label = input.name.trim() || email
+  const all = await listDiscountCodes()
+  const mine = all.filter((item) => item.assignedEmail?.toLowerCase() === email && item.createdBy === "alumni-campaign")
+
+  if (mine.some((item) => item.status === "used" || item.usesCount >= item.maxUses)) {
+    return {
+      ok: false,
+      error: "Your returning-participant discount has already been redeemed.",
+    }
+  }
+
+  const sameTierActive = mine.find(
+    (item) =>
+      item.status === "active" &&
+      item.usesCount < item.maxUses &&
+      item.allowedTier?.toLowerCase() === tierId &&
+      item.discountPercent === input.discountPercent,
+  )
+  if (sameTierActive) {
+    return { ok: true, record: sameTierActive }
+  }
+
+  // If the alumnus switched category before paying, retire any previous unused alumni code so they only hold one active code.
+  for (const prev of mine) {
+    if (prev.status === "active") {
+      await updateDiscountCode(prev.code, { action: "block" })
+    }
+  }
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = generateDiscountCode("ALUM")
+    const created = await createDiscountCode({
+      code,
+      discountPercent: input.discountPercent,
+      maxUses: 1,
+      note: `Alumni exclusive (${label}) — ${tierId.toUpperCase()} ${input.discountPercent}% off`,
+      status: "active",
+      allowedTier: tierId,
+      assignedEmail: email,
+      createdBy: "alumni-campaign",
+    })
+    if (created.ok) return { ok: true, record: created.record }
+  }
+
+  return { ok: false, error: "Could not issue your personal discount code. Please try again." }
 }
 
 export async function attachDiscountCodeReference(rawCode: string, reference: string): Promise<void> {
