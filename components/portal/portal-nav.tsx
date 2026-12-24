@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Megaphone,
   SlidersHorizontal,
+  Ticket,
 } from "@/components/icons"
 import { useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
@@ -35,6 +36,7 @@ const getNavItems = (isAdmin: boolean) => {
       { href: "/admin/portal", label: "Admin Dashboard", icon: Home },
       { href: "/admin/portal/community-feedback", label: "2027 Feedback", icon: MessageCircle },
       { href: "/admin/portal/wealth-courtiers", label: "Wealth Courtiers", icon: Users },
+      { href: "/admin/portal/discount-codes", label: "Discount Codes", icon: Ticket },
       { href: "/admin/portal/participants", label: "2026 Participants", icon: Users },
       { href: "/admin/portal/attendance", label: "Attendance", icon: CheckCircle },
       { href: "/admin/portal/labs", label: "Lab Submissions", icon: FlaskConical },
