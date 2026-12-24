@@ -46,6 +46,12 @@ interface LocalEmailState {
   audiences: AudienceContact[]
   confirmedPayments: ConfirmedPaymentRecord[]
   sendLogs: EmailSendLogRecord[]
+  claimTokens?: Array<{
+    tokenHash: string
+    email: string
+    name: string
+    expiresAt: string
+  }>
 }
 
 function usePostgres(): boolean {
@@ -141,6 +147,15 @@ async function ensureTables(sql: ReturnType<typeof pgClient>) {
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )
     `
+    await sql`
+      CREATE TABLE IF NOT EXISTS alumni_claim_tokens (
+        token_hash TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        name TEXT NOT NULL DEFAULT '',
+        expires_at TIMESTAMPTZ NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `
 
     const alumniCount = await sql`SELECT count(*)::int AS total FROM email_audiences WHERE segment = 'alumni'`
     if (Number(alumniCount[0]?.total ?? 0) === 0) {
@@ -191,6 +206,7 @@ async function readLocalState(): Promise<LocalEmailState> {
       audiences: Array.isArray(parsed.audiences) ? parsed.audiences : buildSeedAudiences(),
       confirmedPayments: Array.isArray(parsed.confirmedPayments) ? parsed.confirmedPayments : [],
       sendLogs: Array.isArray(parsed.sendLogs) ? parsed.sendLogs : [],
+      claimTokens: Array.isArray(parsed.claimTokens) ? parsed.claimTokens : [],
     }
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
@@ -198,6 +214,7 @@ async function readLocalState(): Promise<LocalEmailState> {
         audiences: buildSeedAudiences(),
         confirmedPayments: [],
         sendLogs: [],
+        claimTokens: [],
       }
       await writeLocalState(initial)
       return initial
@@ -643,4 +660,80 @@ export async function listEmailSendLogs(limit = 200): Promise<EmailSendLogRecord
     metadata: (row.metadata && typeof row.metadata === "object" ? row.metadata : {}) as Record<string, unknown>,
     createdAt: String(row.created_at),
   }))
+}
+
+function hashClaimToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex")
+}
+
+// Persists a SHA-256 hash of each issued alumni claim token so links remain verifiable
+// across environments (e.g., localhost vs production) even if AUTH_SECRET differs or rotates.
+export async function saveAlumniClaimToken(input: {
+  token: string
+  email: string
+  name: string
+  expiresAt?: string
+}): Promise<void> {
+  const tokenHash = hashClaimToken(input.token)
+  const email = normalizeEmail(input.email)
+  const name = input.name.trim().slice(0, 120)
+  const expiresAt =
+    input.expiresAt || new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString()
+
+  if (!usePostgres()) {
+    await withLocalLock(async () => {
+      const state = await readLocalState()
+      const existing = (state.claimTokens ?? []).filter((item) => item.tokenHash !== tokenHash)
+      await writeLocalState({
+        ...state,
+        claimTokens: [{ tokenHash, email, name, expiresAt }, ...existing],
+      })
+    })
+    return
+  }
+
+  const sql = pgClient()
+  await ensureTables(sql)
+  await sql`
+    INSERT INTO alumni_claim_tokens (token_hash, email, name, expires_at)
+    VALUES (${tokenHash}, ${email}, ${name}, ${expiresAt})
+    ON CONFLICT (token_hash) DO UPDATE SET
+      email = EXCLUDED.email,
+      name = EXCLUDED.name,
+      expires_at = EXCLUDED.expires_at
+  `
+}
+
+export async function lookupAlumniClaimToken(
+  token: string,
+): Promise<{ ok: true; payload: { email: string; name: string } } | { ok: false; error: string }> {
+  if (!token) return { ok: false, error: "This invitation link is invalid." }
+  const tokenHash = hashClaimToken(token)
+
+  if (!usePostgres()) {
+    return withLocalLock(async () => {
+      const state = await readLocalState()
+      const found = (state.claimTokens ?? []).find((item) => item.tokenHash === tokenHash)
+      if (!found) return { ok: false as const, error: "This invitation link could not be verified." }
+      if (new Date(found.expiresAt).getTime() < Date.now()) {
+        return { ok: false as const, error: "This invitation link has expired." }
+      }
+      return { ok: true as const, payload: { email: found.email, name: found.name } }
+    })
+  }
+
+  const sql = pgClient()
+  await ensureTables(sql)
+  const rows = await sql`
+    SELECT email, name, expires_at::text
+    FROM alumni_claim_tokens
+    WHERE token_hash = ${tokenHash}
+    LIMIT 1
+  `
+  const row = rows[0] as { email: string; name: string; expires_at: string } | undefined
+  if (!row) return { ok: false, error: "This invitation link could not be verified." }
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    return { ok: false, error: "This invitation link has expired." }
+  }
+  return { ok: true, payload: { email: normalizeEmail(row.email), name: String(row.name ?? "") } }
 }

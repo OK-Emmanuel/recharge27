@@ -8,7 +8,7 @@ import {
   type CampaignType,
   type EmailKind,
 } from "@/lib/email-campaigns"
-import { logEmailSend } from "@/lib/email-store"
+import { logEmailSend, saveAlumniClaimToken } from "@/lib/email-store"
 import {
   renderAlumniDiscountEmail,
   renderColdOutreachEmail,
@@ -34,13 +34,16 @@ function isEmailKind(value: unknown): value is EmailKind {
   return value === "post_payment" || isCampaignType(value)
 }
 
-function buildCampaignEmail(
+async function buildCampaignEmail(
   campaign: CampaignType,
   recipient: { email: string; name: string },
   siteUrl: string,
-): RenderedEmail {
+): Promise<RenderedEmail> {
   if (campaign === "alumni_discount") {
     const token = createAlumniClaimToken({ email: recipient.email, name: recipient.name })
+    await saveAlumniClaimToken({ token, email: recipient.email, name: recipient.name }).catch((err: unknown) => {
+      console.error("Failed to persist alumni claim token:", err)
+    })
     return renderAlumniDiscountEmail({
       name: recipient.name,
       email: recipient.email,
@@ -111,7 +114,7 @@ export async function POST(request: Request) {
             reference: `TEST-${Date.now().toString().slice(-6)}`,
             siteUrl,
           })
-        : buildCampaignEmail(kind, { email: testEmail, name: testName }, siteUrl)
+        : await buildCampaignEmail(kind, { email: testEmail, name: testName }, siteUrl)
 
     const result = await sendSendGridEmail({
       to: testEmail,
@@ -168,7 +171,7 @@ export async function POST(request: Request) {
     const errors: Array<{ email: string; error: string }> = []
 
     for (const recipient of eligible) {
-      const rendered = buildCampaignEmail(campaign, recipient, siteUrl)
+      const rendered = await buildCampaignEmail(campaign, recipient, siteUrl)
       const outcome = await sendSendGridEmail({
         to: recipient.email,
         toName: recipient.name || undefined,
