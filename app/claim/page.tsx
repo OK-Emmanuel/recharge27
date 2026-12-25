@@ -13,7 +13,7 @@ import {
 } from "@/lib/alumni-claim"
 import { issueAlumniDiscountCode } from "@/lib/discount-codes-store"
 import { splitFullName } from "@/lib/email-campaigns"
-import { hasConfirmedPaymentForEmail } from "@/lib/email-store"
+import { hasConfirmedPaymentForEmail, lookupAlumniClaimToken } from "@/lib/email-store"
 import { tickets } from "@/lib/tickets"
 
 export const dynamic = "force-dynamic"
@@ -33,7 +33,10 @@ export default async function ClaimAlumniPage({
   const tierId = isAlumniClaimTier(rawTier) ? rawTier : "standard"
   const ticket = tickets.find((item) => item.id === tierId)
 
-  const verified = verifyAlumniClaimToken(token)
+  const hmacVerified = verifyAlumniClaimToken(token)
+  const verified = hmacVerified.ok
+    ? hmacVerified
+    : await lookupAlumniClaimToken(token).catch(() => hmacVerified)
 
   if (!verified.ok || !ticket) {
     return (
