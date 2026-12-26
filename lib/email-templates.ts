@@ -787,3 +787,107 @@ export function renderColdOutreachEmail(input: ColdOutreachEmailInput): Rendered
 
   return { subject, preheader, html, text }
 }
+
+// ============================================================================
+// 5. ALUMNI CHRISTMAS GREETING EMAIL
+// ============================================================================
+
+export interface AlumniChristmasEmailInput {
+  name: string
+  email: string
+  siteUrl: string
+}
+
+export function renderAlumniChristmasEmail(input: AlumniChristmasEmailInput): RenderedEmail {
+  const contact = supportEmail()
+  const firstName = extractFirstName(input.name, "Friend")
+  const baseUrl = cleanSiteUrl(input.siteUrl)
+  const subject = `Merry Christmas, ${firstName} — from all of us at Wealth Lab`
+  const preheader =
+    "Wishing you and your loved ones peace, joy, and a remarkable season — thank you for being part of the Wealth Lab room."
+
+  const badgeHtml = `<span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:#2b2416;border:1px solid #8c6d23;font-size:10px;font-weight:600;letter-spacing:0.18em;color:#fef0c3;">SEASON&rsquo;S GREETINGS &middot; ALUMNI CIRCLE</span>`
+
+  const bodyHtml = `
+    <tr>
+      <td style="padding:6px 32px 22px 32px;">
+        <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:34px;line-height:1.12;color:#f6f5ff;">
+          Merry Christmas, <em style="color:#fef0c3;">${escapeHtml(firstName)}.</em>
+        </h1>
+        <p style="margin:16px 0 0 0;font-size:15px;line-height:1.7;color:#cfc9e8;">
+          Today is a day to pause from the noise, step back from the spreadsheets and strategy boards, and celebrate the people who make everything we build worth building.
+        </p>
+        <p style="margin:14px 0 0 0;font-size:15px;line-height:1.7;color:#cfc9e8;">
+          We wanted to reach out personally to say <strong style="color:#f6f5ff;">thank you</strong> for being in the room with us at our last Wealth Lab gathering. The honesty, sharp perspective, and calibre of builders like you are what turn a room into a real movement.
+        </p>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:0 32px 24px 32px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0f0d1e;border:1px solid #2f2b4a;border-radius:12px;">
+          <tr>
+            <td style="padding:22px 24px;">
+              <div style="font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:#ed8aeb;margin-bottom:10px;">
+                Our Wish For You This Season
+              </div>
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:19px;line-height:1.55;color:#f6f5ff;">
+                &ldquo;May your home be filled with warmth and laughter, your health stay strong, and the year ahead reward every deliberate seed you have planted.&rdquo;
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:0 32px 28px 32px;">
+        <p style="margin:0;font-size:14.5px;line-height:1.7;color:#cfc9e8;">
+          Enjoy every moment of Christmas with your family and loved ones. We look forward to building even deeper together in the new year.
+        </p>
+        <p style="margin:18px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#fef0c3;">
+          With gratitude and warm wishes,<br/>
+          <span style="color:#f6f5ff;font-size:16px;">The Wealth Lab Team</span>
+        </p>
+      </td>
+    </tr>
+
+    <tr>
+      <td align="center" style="padding:0 32px 30px 32px;">
+        <a href="${escapeHtml(baseUrl)}" style="display:inline-block;padding:12px 26px;border-radius:999px;background-color:#1f1d3d;border:1px solid #5a60c7;color:#f6f5ff;font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;">
+          Visit Wealth Lab 2027 &rarr;
+        </a>
+        <p style="margin:14px 0 0 0;font-size:12px;line-height:1.6;color:#9d96bf;">
+          Always glad to hear from you &mdash; write to us anytime at
+          <a href="mailto:${escapeHtml(contact)}" style="color:#fef0c3;text-decoration:underline;">${escapeHtml(contact)}</a>.
+        </p>
+      </td>
+    </tr>`
+
+  const html = wrapEmailLayout({
+    preheader,
+    eyebrow: "Christmas 2026 · Wealth Lab Alumni",
+    badgeHtml,
+    bodyHtml,
+    footerNote: "Sent with warmth to our Wealth Lab alumni circle.",
+  })
+
+  const text = [
+    `MERRY CHRISTMAS, ${firstName.toUpperCase()} — FROM WEALTH LAB`,
+    ``,
+    `Today is a day to pause from the noise, step back from the strategy boards, and celebrate the people who make everything we build worth building.`,
+    ``,
+    `Thank you for being in the room with us at our last Wealth Lab gathering. The honesty, sharp perspective, and calibre of builders like you are what turn a room into a real movement.`,
+    ``,
+    `May your home be filled with warmth and laughter, your health stay strong, and the year ahead reward every deliberate seed you have planted.`,
+    ``,
+    `Enjoy every moment of Christmas with your family and loved ones. We look forward to building even deeper together in 2027.`,
+    ``,
+    `With gratitude and warm wishes,`,
+    `The Wealth Lab Team`,
+    `${baseUrl}`,
+    `Contact: ${contact}`,
+  ].join("\n")
+
+  return { subject, preheader, html, text }
+}

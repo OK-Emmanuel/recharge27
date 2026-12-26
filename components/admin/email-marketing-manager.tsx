@@ -43,6 +43,10 @@ const TEMPLATE_META: Record<EmailKind, { label: string; description: string }> =
     label: "Post-Payment Confirmation",
     description: "Sent automatically after a confirmed payment.",
   },
+  alumni_christmas: {
+    label: "Alumni Christmas Greeting",
+    description: "Warm seasonal greeting for past Wealth Lab participants.",
+  },
   alumni_discount: {
     label: "Alumni Exclusive Discount",
     description: "50% Standard / 30% VIP & Couples with zero-friction direct links.",

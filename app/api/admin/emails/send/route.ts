@@ -10,6 +10,7 @@ import {
 } from "@/lib/email-campaigns"
 import { logEmailSend, saveAlumniClaimToken } from "@/lib/email-store"
 import {
+  renderAlumniChristmasEmail,
   renderAlumniDiscountEmail,
   renderColdOutreachEmail,
   renderPostPaymentEmail,
@@ -31,7 +32,7 @@ function isCampaignType(value: unknown): value is CampaignType {
 }
 
 function isEmailKind(value: unknown): value is EmailKind {
-  return value === "post_payment" || isCampaignType(value)
+  return value === "post_payment" || value === "alumni_christmas" || isCampaignType(value)
 }
 
 async function buildCampaignEmail(
@@ -114,7 +115,13 @@ export async function POST(request: Request) {
             reference: `TEST-${Date.now().toString().slice(-6)}`,
             siteUrl,
           })
-        : await buildCampaignEmail(kind, { email: testEmail, name: testName }, siteUrl)
+        : kind === "alumni_christmas"
+          ? renderAlumniChristmasEmail({
+              name: testName,
+              email: testEmail,
+              siteUrl,
+            })
+          : await buildCampaignEmail(kind, { email: testEmail, name: testName }, siteUrl)
 
     const result = await sendSendGridEmail({
       to: testEmail,

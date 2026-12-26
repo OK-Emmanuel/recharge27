@@ -11,6 +11,7 @@ import {
 } from "@/lib/email-campaigns"
 import { listAllAudiences, listConfirmedPayments, listEmailSendLogs } from "@/lib/email-store"
 import {
+  renderAlumniChristmasEmail,
   renderAlumniDiscountEmail,
   renderColdOutreachEmail,
   renderPostPaymentEmail,
@@ -50,6 +51,11 @@ export function buildTemplatePreviews(siteUrl: string): Record<EmailKind, Render
       isFlexiblePayment: false,
       reference: "WL27-SAMPLE-8492",
       confirmedAt: new Date().toISOString(),
+      siteUrl,
+    }),
+    alumni_christmas: renderAlumniChristmasEmail({
+      name: "Adedo Segun",
+      email: "oluwaferanmiadedo@gmail.com",
       siteUrl,
     }),
     alumni_discount: renderAlumniDiscountEmail({

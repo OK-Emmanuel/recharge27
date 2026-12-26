@@ -1,6 +1,6 @@
 export type AudienceSegment = "alumni" | "waitlist" | "cold"
 export type CampaignType = "alumni_discount" | "waitlist_open" | "cold_outreach"
-export type EmailKind = "post_payment" | CampaignType
+export type EmailKind = "post_payment" | "alumni_christmas" | CampaignType
 
 export interface AudienceContact {
   email: string
@@ -78,8 +78,10 @@ export function splitFullName(fullName: string): { firstName: string; lastName: 
 }
 
 export function extractFirstName(fullName: string, fallback = "there"): string {
-  const { firstName } = splitFullName(fullName)
-  return firstName || fallback
+  const { firstName, lastName } = splitFullName(fullName)
+  if (!firstName) return fallback
+  if (firstName.length === 1 && lastName) return `${firstName} ${lastName.split(" ")[0]}`
+  return firstName
 }
 
 // Accepts:
@@ -156,6 +158,7 @@ export function computeCampaignAudiences(input: {
 
   const sentByKind: Record<EmailKind, Set<string>> = {
     post_payment: new Set(),
+    alumni_christmas: new Set(),
     alumni_discount: new Set(),
     waitlist_open: new Set(),
     cold_outreach: new Set(),
@@ -167,8 +170,10 @@ export function computeCampaignAudiences(input: {
     if (log.metadata && log.metadata.isTest === true) continue
     const email = normalizeEmail(log.recipientEmail)
     if (!email) continue
-    sentByKind[log.kind].add(email)
-    if (log.kind !== "post_payment") {
+    if (sentByKind[log.kind]) {
+      sentByKind[log.kind].add(email)
+    }
+    if (log.kind !== "post_payment" && log.kind !== "alumni_christmas") {
       sentAnyMarketing.add(email)
     }
   }
